@@ -58,8 +58,8 @@ pandoc = "==3.10"
 python = ">=3.12"
 
 [feature.para.pypi-dependencies]
-pandoc-para = { version = "==0.3.0", extras = ["search"] }
+pandoc-para = { version = "==0.4.0", extras = ["search"] }
 paragraphic = { version = ">=0.2.1,<0.3", extras = ["quarto"] }
 
 [feature.para.tasks]
-para-build = { cmd = "parasite", cwd = "docs", description = "Render the docs in docs/ with para.site to docs/output/ (the PDFs need LuaLaTeX, with selnolig, which Quarto installs into TinyTeX)" }
+para-build = { cmd = "parasite -o output", cwd = "docs", description = "Render the docs in docs/ with para.site to docs/output/ (the PDFs need LuaLaTeX, with selnolig, which Quarto installs into TinyTeX)" }
