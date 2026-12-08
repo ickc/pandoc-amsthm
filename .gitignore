@@ -6,3 +6,5 @@ docs/_site/
 
 # tools/bake.sh
 build/
+/docs/output/
+/docs/.para/
