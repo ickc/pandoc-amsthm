@@ -269,9 +269,9 @@ Everything is provisioned by [pixi](https://pixi.sh):
 pixi run test         # all specs, under pandoc's bundled Lua
 pixi run gen-golden   # regenerate tests/model-{latex.tex,target.md}
 pixi run -e pandoc-min test   # against the oldest supported pandoc
-pixi run docs         # render the site into docs/_site
+pixi run docs         # build the site into docs/output, with para.site
 pixi run docs-preview # serve it with live reload
-pixi run bootstrap-tinytex    # once per machine, for the site's PDF
+# the examples' PDFs need LuaLaTeX with selnolig on PATH (e.g. TeX Live)
 ```
 
 See [the design notes](https://ickc.github.io/pandoc-amsthm/design.html) for how features are designed and checked:

@@ -1,6 +1,5 @@
-# para.site's configuration of this site (its port from Quarto, whose _quarto.yml and
-# _quarto-site.yml still build it the same): para.site's defaults.toml documents every key.
-# Built in docs/ (pixi run -e para para-build).
+# para.site's configuration of this site (ported from Quarto 1.11.9 in December 2026, to the same pages): para.site's defaults.toml documents every key.
+# Built in docs/ (pixi run -e docs docs).
 
 [site]
 title = "pandoc-amsthm"
@@ -36,7 +35,7 @@ enabled = false
 # too, as Quarto typesets it (the theme's pdf profile), linked under Other Formats
 [[sources]]
 dir = "."
-ext = [".md", ".qmd"]
+ext = [".md"]
 format = ["html"]
 exclude = ["_*", "**/_*", "**/_*/**", "output/**"]
 
@@ -55,7 +54,7 @@ at = "pre-render"
 lua = "./include-code.lua"
 
 [files]
-# the site's Bootstrap themes, compiled by Quarto from shared.scss and custom.scss
+# the site's Bootstrap themes, compiled by Quarto 1.11.9 from shared.scss and custom.scss
 "_para/site_libs" = "site_libs"
 
 # what pages link to is copied (Quarto copies the files a page links to)
@@ -64,10 +63,10 @@ lua = "./include-code.lua"
 
 [navigation]
 navbar.left = [
-    { href = "index.qmd", text = "Home" },
+    { href = "index.md", text = "Home" },
     { href = "graph.md", text = "Graph" },
     { text = "Examples", menu = [
-        { href = "examples.qmd", text = "Overview" },
+        { href = "examples.md", text = "Overview" },
         { href = "examples/basics.md", text = "Basics" },
         { href = "examples/cross-references.md", text = "Cross-references" },
         { href = "examples/numbering.md", text = "Numbering" },
@@ -76,10 +75,10 @@ navbar.left = [
         { href = "examples/swapnumbers.md", text = "Swapped numbers" },
         { text = "---" },
         { href = "example/index.md", text = "Full example" },
-        { href = "source.qmd", text = "Full example source" },
+        { href = "source.md", text = "Full example source" },
     ] },
-    { href = "design.qmd", text = "Design" },
-    { href = "changelog.qmd", text = "Changelog" },
+    { href = "design.md", text = "Design" },
+    { href = "changelog.md", text = "Changelog" },
 ]
 navbar.right = [
     { icon = "github", href = "https://github.com/ickc/pandoc-amsthm", aria-label = "GitHub" },
@@ -128,9 +127,9 @@ search-options = """{
 }"""
 
 [profiles.html]
-# e-mail addresses written by a script, as the shared _quarto.yml has them
+# e-mail addresses written by a script, as the Quarto build had them
 options = ["--mathjax=https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js", "--wrap=none", "--email-obfuscation=javascript"]
-# the fonts and MathJax's, as the shared _quarto.yml has them
+# the fonts and MathJax's, as the Quarto build had them
 header-includes = """<link rel="preconnect" href="https://font.kolen.dev" />
 <link rel="preconnect" href="https://font.kolen.dev" crossorigin="" />
 <link rel="stylesheet" href="https://font.kolen.dev/assets/faces.css" />
@@ -140,4 +139,4 @@ include-after-body = ["_mobile-toc.html", "_paragraphic.html"]
 [hooks]
 # the post graph, as the Quarto build makes it (paragraphic reads the rendered pages),
 # without the search page
-post-render = [["paragraphic", "build", "--preset", "quarto", "--groups", "directories", "--exclude", "404.html", "--exclude", "search/index.html", "{output}"]]
+post-render = [["paragraphic", "build", "--site-url", "https://ickc.github.io/pandoc-amsthm/", "--preset", "quarto", "--groups", "directories", "--exclude", "404.html", "--exclude", "search/index.html", "{output}"]]

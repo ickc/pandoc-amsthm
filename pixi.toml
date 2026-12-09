@@ -31,35 +31,24 @@ platforms = ["linux-64"]
 [feature.pandoc-min.dependencies]
 pandoc = "==3.1.1"
 
+# The docs site, built by para.site. The examples' PDFs need LuaLaTeX with
+# selnolig on PATH (TeX Live's scheme-medium and selnolig, as CI installs; not
+# tracked by pixi).
 [feature.docs.dependencies]
-quarto = ">=1.11.9,<2"
-# paragraphic, the post graph (ickc/quarto-template's README, "The post graph")
+# the pandoc para.site's build is checked with (Quarto 1.11.9's, the docs' port from it)
+pandoc = "==3.10"
 python = ">=3.12"
-beautifulsoup4 = "*"
-pyyaml = "*"
 
 [feature.docs.pypi-dependencies]
-paragraphic = { version = ">=0.2.1,<0.3", extras = ["quarto"] }
+pandoc-para = { version = "==0.4.0", extras = ["search"] }
+# the post graph, a post-render hook in docs/parasite.toml
+paragraphic = ">=0.2.1,<0.3"
 
 [feature.docs.tasks]
-docs = { cmd = "quarto render docs", description = "Render the documentation site to docs/_site" }
-docs-preview = { cmd = "quarto preview docs", description = "Serve the documentation site with live reload" }
-bootstrap-tinytex = { cmd = "quarto install tinytex --no-prompt", description = "Install TinyTeX for the PDF on the site (run once per machine; not tracked by pixi)" }
+docs = { cmd = "parasite", cwd = "docs", description = "Build the documentation site with para.site into docs/output (only what changed; --full for everything)" }
+docs-preview = { cmd = "parasite --serve --watch '**/*.md'", cwd = "docs", description = "Serve the documentation site at localhost:5500, rebuilding what you save" }
 
 [environments]
 pandoc-min = { features = ["pandoc-min"] }
 docs = { features = ["docs"] }
-para = { features = ["para"] }
 
-# para.site's build of the docs (their port from Quarto), in docs/: `pixi run -e para para-build`
-[feature.para.dependencies]
-# the pandoc Quarto 1.11.9 runs, so that the two builds compare
-pandoc = "==3.10"
-python = ">=3.12"
-
-[feature.para.pypi-dependencies]
-pandoc-para = { version = "==0.4.0", extras = ["search"] }
-paragraphic = { version = ">=0.2.1,<0.3", extras = ["quarto"] }
-
-[feature.para.tasks]
-para-build = { cmd = "parasite -o output", cwd = "docs", description = "Render the docs in docs/ with para.site to docs/output/ (the PDFs need LuaLaTeX, with selnolig, which Quarto installs into TinyTeX)" }
