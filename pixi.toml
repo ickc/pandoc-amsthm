@@ -31,16 +31,15 @@ platforms = ["linux-64"]
 [feature.pandoc-min.dependencies]
 pandoc = "==3.1.1"
 
-# The docs site, built by para.site. The examples' PDFs need LuaLaTeX with
-# selnolig on PATH (TeX Live's scheme-medium and selnolig, as CI installs; not
-# tracked by pixi).
+# The docs site, built by para.site. The examples' PDFs need LuaLaTeX on PATH
+# (TeX Live's scheme-medium, as CI installs; not tracked by pixi).
 [feature.docs.dependencies]
 # the pandoc para.site's build is checked with (Quarto 1.11.9's, the docs' port from it)
 pandoc = "==3.10"
 python = ">=3.12"
 
 [feature.docs.pypi-dependencies]
-pandoc-para = { version = "==0.4.1", extras = ["search"] }
+pandoc-para = { version = "==0.4.2", extras = ["search"] }
 # the post graph, a post-render hook in docs/parasite.toml
 paragraphic = ">=0.2.1,<0.3"
 
