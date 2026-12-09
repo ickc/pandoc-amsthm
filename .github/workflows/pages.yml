@@ -23,7 +23,7 @@ jobs:
           pixi-version: v0.83.0
           environments: docs
           locked: true
-      # LuaLaTeX for the example's PDF; locally, `pixi run bootstrap-tinytex`
+      # LuaLaTeX for the examples' PDFs (locally, a TeX Live with these on PATH)
       - uses: TeX-Live/setup-texlive-action@eb78d21f41941476d9121e3a0abcab73265c876f # v4.1.1
         with:
           packages: |
@@ -33,7 +33,7 @@ jobs:
       - run: pixi run -e docs docs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: docs/_site
+          path: docs/output
 
   deploy:
     if: github.event_name != 'pull_request'
