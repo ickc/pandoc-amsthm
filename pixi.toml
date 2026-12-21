@@ -37,6 +37,9 @@ pandoc = "==3.1.1"
 [feature.docs.dependencies]
 # docs/example-source.lua runs pandoc for each example's LaTeX
 pandoc = "==3.10"
+# para's AVIF copies of the site's images (libavif, encoding with libaom)
+libavif = "*"
+aom = "*"
 
 [feature.docs.tasks]
 para-install = { cmd = "curl -fsSL https://raw.githubusercontent.com/ickc/parasite-rs/main/scripts/install | sh -s -- $HOME/.local/opt/para", description = "Install or update para in ~/.local/opt/para (shared by every site on this machine)" }
