@@ -35,7 +35,7 @@ jobs:
           path: ~/.cache/para
           key: para-${{ runner.os }}-${{ github.sha }}
           restore-keys: para-${{ runner.os }}-
-      # para (https://github.com/ickc/parasite-rs) into ~/.local/opt/para, where the pixi tasks call it
+      # para (https://github.com/ickc/parasite) into ~/.local/opt/para, where the pixi tasks call it
       - run: pixi run -e docs para-install
       # The docs run their own Lua filters, read files above docs/ and typeset
       # PDFs with LuaLaTeX: all of which para does only in a trusted site.

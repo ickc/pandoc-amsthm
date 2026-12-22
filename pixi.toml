@@ -31,7 +31,7 @@ platforms = ["linux-64"]
 [feature.pandoc-min.dependencies]
 pandoc = "==3.1.1"
 
-# The docs site, built by para (https://github.com/ickc/parasite-rs), installed
+# The docs site, built by para (https://github.com/ickc/parasite), installed
 # once per machine in ~/.local/opt/para. The examples' PDFs need LuaLaTeX on
 # PATH (TeX Live's scheme-medium, as CI installs; not tracked by pixi).
 [feature.docs.dependencies]
@@ -42,7 +42,7 @@ libavif = "*"
 aom = "*"
 
 [feature.docs.tasks]
-para-install = { cmd = "curl -fsSL https://raw.githubusercontent.com/ickc/parasite-rs/main/scripts/install | sh -s -- $HOME/.local/opt/para", description = "Install or update para in ~/.local/opt/para (shared by every site on this machine)" }
+para-install = { cmd = "curl -fsSL https://raw.githubusercontent.com/ickc/parasite/main/scripts/install | sh -s -- $HOME/.local/opt/para", description = "Install or update para in ~/.local/opt/para (shared by every site on this machine)" }
 # -o: output/ may be a link to where the site is served, which para follows in a
 # site it does not trust only when named on the command line
 docs = { cmd = "$HOME/.local/opt/para/bin/para build -o output", cwd = "docs", description = "Build the documentation site with para into docs/output (only what changed)" }
