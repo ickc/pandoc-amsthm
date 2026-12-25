@@ -23,6 +23,12 @@
   unnumbered environment has no counter to share, and the LaTeX output
   (`\newtheorem{Remark}[Aside*]{Remark}`) did not compile.
 
+## v3.1.2
+
+- A heading in the metadata no longer counts as a section. After
+  pandoc-crossref, which leaves the titles of its lists there, theorem
+  numbers outside LaTeX were three sections too high: 4.1 for 1.1.
+
 ## v3.1.1
 
 - The filter stops with a clear error on pandoc older than 3.1.1.
