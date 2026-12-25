@@ -73,6 +73,9 @@ menu = [
 href = "design.md"
 text = "Design"
 [[nav]]
+href = "porting.md"
+text = "Porting to v4"
+[[nav]]
 href = "changelog.md"
 text = "Changelog"
 [[nav]]
