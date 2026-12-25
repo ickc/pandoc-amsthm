@@ -22,4 +22,4 @@ Third.
 Fourth.
 :::
 
-By @Euler, [@Nz], @Kl and @Cap, @euler, @Unknown.
+By @euler, [@nz], @kl, [-@kl] and @Cap, @Nz, @Nz, @Unknown.

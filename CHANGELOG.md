@@ -2,6 +2,13 @@
 
 ## v4.0.0
 
+- **Breaking:** a reference reads as a citation of a paper does. `@a` is
+  "Theorem 1" (it was "1"), `[@a]` is "(Theorem 1)" (it was "(1)"), and
+  `[-@a]` is "1". A prefix or locator is printed, `[see @a, p. 2]` giving
+  "(see Theorem 1, p. 2)", and `[@a; @b]` is "(Theorem 1; Theorem 2)".
+  `@A` for `@a`, which asked for the name, is gone, with a warning. Raw
+  `\ref` and `\eqref` are as they were. `amsthm-port-v4.lua` rewrites a
+  document's references with its notes.
 - **Breaking:** the note of a theorem or proof is a span with class
   `info` at the start of the environment, `[Lagrange]{.info} The order
   of …`, which pandoc reads with the rest of the document, rather than
@@ -14,10 +21,6 @@
   [Porting to v4](https://ickc.github.io/pandoc-amsthm/porting.html).
 - The filter no longer calls pandoc's Markdown reader, nor any reader,
   writer or program, so it runs where filters are sandboxed.
-- A reference to one environment with a prefix or locator, such as
-  `[see @a]` or `[@a, p. 3]`, is left to citeproc with a warning, as a
-  reference to several environments already was, instead of becoming
-  the number alone. Write `see [@a]`.
 - Other output: a heading that starts an environment is no longer
   taken into the environment's heading, nor one that ends a proof given
   the end-of-proof symbol; each keeps a line of its own, as in LaTeX.

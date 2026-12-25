@@ -11,4 +11,4 @@ Numbered.
 Unnumbered.
 :::
 
-See @euler, @main, [@main] and \ref{main}.
+See @euler, @main, [-@main] and \ref{main}.

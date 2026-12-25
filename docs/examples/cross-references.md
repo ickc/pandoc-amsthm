@@ -17,24 +17,24 @@ before what it refers to, as @nz does here.
 $e^z \neq 0$ for every complex $z$.
 :::
 
-| You write       | You get         | LaTeX gets                   |
-| --------------- | --------------- | ---------------------------- |
-| `@euler`        | @euler          | `\ref{euler}`                |
-| `[@euler]`      | [@euler]        | `\eqref{euler}`              |
-| `@Euler`        | @Euler          | `Theorem~\ref{euler}`        |
-| `[@Euler]`      | [@Euler]        | `(Theorem~\ref{euler})`      |
-| `[@euler; @nz]` | [@euler; @nz]   | `\eqref{euler}, \eqref{nz}`  |
-| `\ref{nz}`      | \ref{nz}        | `\ref{nz}`                   |
-| `\eqref{nz}`    | \eqref{nz}      | `\eqref{nz}`                 |
+| You write                | You get                | LaTeX gets                               |
+| ------------------------ | ---------------------- | ---------------------------------------- |
+| `@euler`                 | @euler                 | `Theorem~\ref{euler}`                    |
+| `[@euler]`               | [@euler]               | `(Theorem~\ref{euler})`                  |
+| `[-@euler]`              | [-@euler]              | `\ref{euler}`                            |
+| `[see @euler, above]`    | [see @euler, above]    | `(see Theorem~\ref{euler}, above)`       |
+| `[@euler; @nz]`          | [@euler; @nz]          | `(Theorem~\ref{euler}; Lemma~\ref{nz})`  |
+| `Results [-@euler; -@nz]`| Results [-@euler; -@nz]| `Results \ref{euler}, \ref{nz}`          |
+| `\ref{nz}`               | \ref{nz}               | `\ref{nz}`                               |
+| `\eqref{nz}`             | \eqref{nz}             | `\eqref{nz}`                             |
 
-Capitalising the first letter of the identifier, `@Nz`, puts the
-environment's name before the number: @Nz. It stays right if Lemma
-later becomes Proposition. For this, use identifiers that start with a
-lowercase letter.
+A reference reads as a citation of a paper does: `@` is the name in the
+sentence, brackets are parentheses, and `-` leaves the name out. The
+name stays right if Lemma later becomes Proposition.
 
-In the italic body of a theorem, a number from `@id` or `\ref` is
-italic, as in LaTeX, and one from `[@id]` or `\eqref` upright:
+In the italic body of a theorem a reference is italic, as in LaTeX, and
+the number from `\eqref` upright:
 
 ::: Theorem
-By @Nz and [@euler], the exponential has no zeros.
+By @nz and \eqref{euler}, the exponential has no zeros.
 :::

@@ -7,4 +7,8 @@ amsthm:
 First.
 :::
 
-See [see @a], [@a, p. 3], @a [p. 3] and [see @A], but see [@a].
+One: [see @a], [@a, p. 3], @a [p. 3], [-@a, p. 3] and [@A].
+
+::: Theorem
+Italic: [see *really* @a, p. 3] and [-@a].
+:::

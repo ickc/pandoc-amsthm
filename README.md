@@ -101,7 +101,7 @@ display; the space or line break after it is not part of the body. A
 span with class `info` anywhere else is an ordinary span, and the note
 span's own identifier, other classes and attributes are ignored. An
 empty or blank span, `[]{.info}`, gives no note. A
-proof's note replaces its heading: `[Proof of @Euler]{.info}`. Without
+proof's note replaces its heading: `[Proof of @euler]{.info}`. Without
 the filter, a note reads as the start of the paragraph.
 
 The `info` attribute of v3, `::: {.Theorem info="Euler"}`, still gives a
@@ -153,36 +153,31 @@ cannot take the name of an option such as `css`.
 
 ### Cross-references
 
-Give the div an identifier and refer to it with `@id` (the number) or
-`[@id]` (the number in parentheses). Raw `\ref{id}` and `\eqref{id}`
-also work. References may come before the theorem they point to. In
-LaTeX output these become `\ref` and `\eqref`; in other output, a link
-to the environment.
+Give the div an identifier and cite it. Each part of the citation means
+what it does for a paper: `@` is the name in the sentence, brackets are
+parentheses, and `-` leaves the name out.
 
-Capitalise the first letter of the identifier to put the environment's
-name before the number: with the div `{#euler .Theorem}`, `@Euler`
-gives "Theorem 1" and `[@Euler]` gives "(Theorem 1)". In LaTeX output
-this is `Theorem~\ref{euler}`, as you would type it by hand, so the
-name is the one you declared (`name_to_text`), whatever the position
-in the sentence, only the number is a link, and no extra package is
-needed. Unlike typing the name yourself, it stays right if the
-environment changes later. The capital letter only selects this form;
-an identifier that itself starts with a capital letter is always an
-ordinary reference, so use lowercase identifiers for this.
+| You write             | You get                          | In LaTeX                                 |
+| --------------------- | -------------------------------- | ---------------------------------------- |
+| `@euler`              | Theorem 1                        | `Theorem~\ref{euler}`                    |
+| `[@euler]`            | (Theorem 1)                      | `(Theorem~\ref{euler})`                  |
+| `[-@euler]`           | 1                                | `\ref{euler}`                            |
+| `[see @euler, p. 2]`  | (see Theorem 1, p. 2)            | `(see Theorem~\ref{euler}, p.~2)`        |
+| `[@euler; @nz]`       | (Theorem 1; Lemma 2)             | `(Theorem~\ref{euler}; Lemma~\ref{nz})`  |
+| `Theorems [-@a; -@b]` | Theorems 1, 2                    | `Theorems \ref{a}, \ref{b}`              |
 
-`[@a; @b]` refers to several environments at once: `\eqref{a},
-\eqref{b}` in LaTeX, "(1), (2)" elsewhere. It does not take the
-capitalised form, a prefix or locator (`[see @a; @b, p. 2]`), nor mix
-environments with bibliography keys; those are left to citeproc, with a
-warning.
+The name is the one you declared (`name_to_text`), so it stays right if
+the environment changes later. Raw `\ref{id}` and `\eqref{id}` work too,
+and give the number, and the number in parentheses. References may come
+before the environment they point to. In other output than LaTeX only
+the number is a link, as hyperref makes `\ref`.
 
-A reference to one environment takes no prefix or locator either:
-`[see @a]` and `[@a, p. 3]` are left to citeproc, with a warning. Write
-the words outside the brackets, as in `see [@a]`.
+A citation of environments together with bibliography keys,
+`[@euler; @knuth]`, is left to citeproc, with a warning.
 
 A reference to an unnumbered environment prints nothing meaningful in
 LaTeX, which gives the last number set before it, usually the
-section's. LaTeX output keeps it as `\ref`, as written; other output
+section's. LaTeX output keeps the `\ref`, as written; other output
 leaves it unresolved. The filter warns about it either way.
 
 ### Tips

@@ -51,6 +51,11 @@ For example, `amsthm` makes the body of a plain theorem italic, and
 italic text inside it upright. This affects the numbers printed by
 `\ref` and leaves `\eqref` upright, so the AST rendering does the same.
 
+A reference is written as pandoc writes a citation, and each part keeps
+its meaning: `@a` is in the sentence, with the name; brackets are
+parentheses; `-` leaves the name out; a prefix and a suffix are printed.
+The LaTeX is what that text would be by hand, `(see Theorem~\ref{a})`.
+
 ## 3. Known limitations
 
 What Pandoc's AST cannot express is a known limitation, not something
