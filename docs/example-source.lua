@@ -34,8 +34,8 @@ local function latex_of(input)
 end
 
 function Pandoc(doc)
-  if not quarto.doc.is_format("html") then return nil end
-  local input = quarto.doc.input_file
+  if not FORMAT:match("html") then return nil end
+  local input = PANDOC_STATE.input_files[1]
   -- The examples are .md; the overview page is not one.
   if not input:match("%.md$") then return nil end
   local source = read(input)
