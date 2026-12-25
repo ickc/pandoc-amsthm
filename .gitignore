@@ -1,8 +1,8 @@
 .pixi/
 .luarocks/
 
-# Quarto (it also writes docs/.gitignore)
-docs/_site/
-
 # tools/bake.sh
 build/
+
+# the built docs
+/docs/output/
