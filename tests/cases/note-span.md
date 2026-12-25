@@ -39,7 +39,7 @@ A [later span]{.info} is an ordinary span.
 :::
 
 ::: proof
-[Proof of @Lagrange]{.info} Obvious.
+[Proof of @lagrange]{.info} Obvious.
 :::
 
 ::: Theorem

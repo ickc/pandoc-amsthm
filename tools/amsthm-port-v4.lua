@@ -1,6 +1,7 @@
 --[[
 amsthm-port-v4.lua — a Pandoc Lua filter that rewrites a document from
-pandoc-amsthm v3's syntax for a note to v4's.
+pandoc-amsthm v3's syntax to v4's, for notes and for references. Run it
+once: v4's references, read as v3's, would be rewritten again.
 
 v3 took the note of a theorem or proof from the div's `info` attribute,
 and read it as markdown itself. v4 takes it from a span with class
@@ -11,6 +12,16 @@ the rest of the document:
     The order of a subgroup ...      ->   [*Lagrange*]{.info} The order of a subgroup ...
     :::                                   :::
 
+In v4 a reference reads as a citation of a paper does, with the name
+unless it is left out:
+
+    v3                 v4                 prints
+    @a                 [-@a]              1
+    [@a]               ([-@a])            (1)
+    @A                 @a                 Theorem 1
+    [@A]               [@a]               (Theorem 1)
+    [@a; @b]           ([-@a]), ([-@b])   (1), (2)
+
 Usage, with -s to keep the metadata block, and the reader extensions
 and writer options you format the document with:
 
@@ -20,7 +31,8 @@ Environments declared in a metadata file rather than the document: name
 the file (or several) with -M amsthm-port-metadata=FILE; the filter
 reads it for the names only, and does not copy it into the document.
 
-Each note ported is listed on stderr, with the span to write, so that
+Each note ported is listed on stderr, with the span to write, and each
+reference, once for each way it is written, so that
 documents pandoc's markdown writer would damage, such as Quarto's with
 shortcodes or executable cells, can be ported by hand from the list
 (-o /dev/null).
@@ -125,17 +137,73 @@ local function describe(div, info)
   return "{" .. table.concat(parts, " ") .. "}"
 end
 
--- The span as markdown, for the list on stderr.
-local function span_markdown(span)
-  local md = pandoc.write(pandoc.Pandoc({ pandoc.Plain({ span }) }), "markdown")
-  return (md:gsub("%s+$", ""):gsub("\n", " "))
-end
-
 local function is_note_span(inline)
   return inline ~= nil and inline.t == "Span" and inline.classes:includes("info")
 end
 
-local function port_div(div, classes)
+-- Inlines as markdown, for the list on stderr.
+local function markdown(inlines)
+  local md = pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), "markdown")
+  return (md:gsub("%s+$", ""):gsub("\n", " "))
+end
+
+-- A function that ports a citation of the environments whose ids are the
+-- keys of `ids`, as v3 resolved it.
+local function port_cite(ids)
+  local listed = {}
+  local function say(message)
+    if not listed[message] then
+      listed[message] = true
+      io.stderr:write("[amsthm-port] " .. message .. "\n")
+    end
+  end
+  -- The environment, and whether v3 named it: @A for @a.
+  local function target(id)
+    if ids[id] then return id, false end
+    local lower = id:gsub("^%u", string.lower)
+    if ids[lower] then return lower, true end
+    return nil
+  end
+  local function cite(id, mode)
+    local text = mode == "AuthorInText" and "@" .. id
+      or mode == "NormalCitation" and "[@" .. id .. "]" or "[-@" .. id .. "]"
+    return pandoc.Cite({ pandoc.Str(text) }, { pandoc.Citation(id, mode) })
+  end
+  return function(el)
+    local ours, affixed = 0, false
+    for _, c in ipairs(el.citations) do
+      if target(c.id) then ours = ours + 1 end
+      if #c.prefix > 0 or #c.suffix > 0 then affixed = true end
+      -- v3 did not resolve it: nothing to keep.
+      if c.mode == "SuppressAuthor" then return nil end
+    end
+    if ours == 0 then return nil end
+    local old = markdown({ el })
+    if ours < #el.citations then return nil end
+    if affixed then
+      say("warning: " .. old .. " is left as it is: v3 printed the number " ..
+        "alone, v4 prints the words too")
+      return nil
+    end
+    local out = pandoc.Inlines({})
+    for i, c in ipairs(el.citations) do
+      local id, is_named = target(c.id)
+      if is_named and #el.citations > 1 then return nil end
+      if i > 1 then out:extend({ pandoc.Str(","), pandoc.Space() }) end
+      if is_named then
+        out:insert(cite(id, c.mode))
+      elseif c.mode == "AuthorInText" then
+        out:insert(cite(id, "SuppressAuthor"))
+      else
+        out:extend({ pandoc.Str("("), cite(id, "SuppressAuthor"), pandoc.Str(")") })
+      end
+    end
+    say("ported " .. old .. ": " .. markdown(out))
+    return out
+  end
+end
+
+local function port_div(div, classes, port_ref)
   local info = div.attributes.info
   if info == nil then return nil end
   -- The environment, as amsthm.lua finds it: a div naming two different
@@ -174,7 +242,8 @@ local function port_div(div, classes)
       "with an error on it); left alone")
     return nil
   end
-  local span = pandoc.Span(note, pandoc.Attr("", { "info" }))
+  -- The document's own references are ported already, a note's now.
+  local span = pandoc.Span(note:walk({ Cite = port_ref }), pandoc.Attr("", { "info" }))
   div.attributes.info = nil
   if paragraph then
     local inlines = first.content
@@ -188,7 +257,7 @@ local function port_div(div, classes)
     div.content:insert(1, pandoc.Para({ span }))
   end
   io.stderr:write("[amsthm-port] ported " .. describe(div, info) ..
-    ": " .. span_markdown(span) .. "\n")
+    ": " .. markdown({ span }) .. "\n")
   return div
 end
 
@@ -201,8 +270,18 @@ function Pandoc(doc)
   end
   -- An option of this filter, not part of the document.
   doc.meta[METADATA_FILE_KEY] = nil
+  local ids = {}
+  doc:walk({
+    Div = function(div)
+      for _, cls in ipairs(div.classes) do
+        if classes[cls] and div.identifier ~= "" then ids[div.identifier] = true end
+      end
+    end,
+  })
+  local port_ref = port_cite(ids)
+  doc = doc:walk({ Cite = port_ref })
   doc.blocks = doc.blocks:walk({
-    Div = function(div) return port_div(div, classes) end,
+    Div = function(div) return port_div(div, classes, port_ref) end,
   })
   return doc
 end

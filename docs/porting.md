@@ -2,9 +2,29 @@
 title: Porting to v4
 ---
 
-Version 4 of the filter takes the note of a theorem or proof from a span
-with class `info` at the start of the environment, instead of the `info`
-attribute:
+Version 4 changes two things: how a reference is written, and how the
+note of a theorem or proof is. A filter ports both.
+
+**References** read as a citation of a paper does, with the name of the
+environment unless a `-` leaves it out:
+
+| v3         | v4                     | prints      |
+| ---------- | ---------------------- | ----------- |
+| `@a`       | `[-@a]`                | 1           |
+| `[@a]`     | `([-@a])`              | (1)         |
+| `@A`       | `@a`                   | Theorem 1   |
+| `[@A]`     | `[@a]`                 | (Theorem 1) |
+| `[@a; @b]` | `([-@a]), ([-@b])`     | (1), (2)    |
+
+In the italic body of a theorem, the parentheses of `([-@a])` are italic
+in LaTeX, where those of v3's `[@a]` were upright; `\eqref{a}` keeps
+them so. Raw `\ref{a}` and `\eqref{a}` are as they were. An unported document
+still builds, but its references print more: where you wrote
+"Theorem @a", v4 gives "Theorem Theorem 1". You can then write `@a`
+alone.
+
+**The note** comes from a span with class `info` at the start of the
+environment, instead of the `info` attribute:
 
 ```markdown
 ::: {#lagrange .Theorem info="*Lagrange*"}
@@ -27,7 +47,8 @@ the start of the paragraph.
 
 # Who needs to do anything
 
-The attribute still works for a note of plain text: letters, digits,
+Every document that refers to an environment with `@`. For notes, the
+attribute still works for plain text: letters, digits,
 spaces, and `, . ; : ! ? ( ) / -`. Anything else, such as emphasis,
 math, a citation or reference, raw TeX, or an apostrophe, v3 read as
 Markdown, and v4 shows as typed, with a warning for the first such note
@@ -37,7 +58,7 @@ in a document:
 [amsthm] warning: the info attribute is plain text since amsthm v4, so info="*Lagrange*" is shown as typed; write the note as a leading [...]{.info} span to keep its markup (once per document; see https://ickc.github.io/pandoc-amsthm/porting.html)
 ```
 
-Documents with such notes need porting. Others render as before, and
+Documents with such notes need porting. Other notes render as before, and
 can stay as they are; porting them too keeps one form in a project.
 Typography that `smart` gave a note of otherwise plain text, a dash
 from `--` or an ellipsis from `...`, is not warned about: v4 shows it as
@@ -49,8 +70,10 @@ The porting filter, `amsthm-port-v4.lua`, is attached to each
 [release](https://github.com/ickc/pandoc-amsthm/releases) beside
 `amsthm.lua`. It reads each environment's `info` attribute as v3 read
 it, writes the note as a span at the start of the environment, and
-removes the attribute, so that the document renders as it did. It
-needs no particular version of `amsthm.lua`.
+removes the attribute; and it rewrites each reference as in the table
+above; so that the document renders as it did. It needs no particular
+version of `amsthm.lua`. **Run it once**: a second run would take v4's
+`@a` for v3's.
 
 pandoc can only port a document by writing all of it again, and its
 Markdown writer spells many things its own way: line breaks, list
@@ -107,9 +130,11 @@ with `-M amsthm-port-metadata=_quarto.yml` (repeat it for several). The
 filter reads it for the names only; `--metadata-file` would copy the
 file's contents into each document.
 
-The filter lists each note it ports on stderr, with the span it wrote:
+The filter lists each note it ports on stderr, with the span it wrote,
+and each reference, once for each way it is written:
 
 ```
+[amsthm-port] ported [@lagrange]: ([-@lagrange])
 [amsthm-port] ported {#lagrange .Theorem info="*Lagrange*"}: [*Lagrange*]{.info}
 ```
 
@@ -121,8 +146,8 @@ git diff
 
 Each environment that had a note should have lost its `info` attribute
 and gained a span at the start of its first paragraph, or, before a
-list or a display, a paragraph holding only the span. Nothing else
-should have changed; if something did, it is the writer's, from options
+list or a display, a paragraph holding only the span. References should
+have changed as in the table. Nothing else should have; if something did, it is the writer's, from options
 that differ from the ones you formatted with.
 
 # Quarto, and other documents a preprocessor reads
@@ -139,8 +164,9 @@ pandoc page.qmd -f markdown -t markdown -L amsthm-port-v4.lua \
   -M amsthm-port-metadata=_quarto.yml -o /dev/null
 ```
 
-For each line, remove the `info` attribute from that environment and
-start its first paragraph with the span. The list writes the span as
+For each reference listed, replace it throughout. For each note, remove
+the `info` attribute from that environment and start its first paragraph
+with the span. The list writes the span as
 pandoc would, so keep any shortcode in it as you typed it. Then update
 the extension, `quarto update extension ickc/pandoc-amsthm`.
 
@@ -155,5 +181,12 @@ It warns about each of these, naming the div, and leaves it as it is:
 - **A div naming two environments**, which amsthm leaves alone too.
 - **A div that already starts with a note span** and still has the
   attribute. v4 uses the span and warns; remove the attribute.
+
+- **A reference with a prefix or locator**, `[see @a]` or `[@a, p. 3]`.
+  v3 printed the number alone; v4 prints "(see Theorem 1)", most likely
+  what you meant.
+
+A reference to an environment of another file, or in the metadata of a
+file named with `-M`, is not known to the filter, and is left as it is.
 
 An empty `info=""` is removed: it gave no note in v3 either.

@@ -50,6 +50,7 @@ local OPTION_KEYS = {
   swapnumbers = true, qed_symbol = true,
 }
 local METADATA_KEY = "amsthm"
+local PORTING_GUIDE = "https://ickc.github.io/pandoc-amsthm/porting.html"
 local LATEX_LIKE = { latex = true, beamer = true }
 local COUNTER_DEPTH_DEFAULT = 0
 local QUARTO_PROOF_CLASSES = { proof = true, remark = true, solution = true }
@@ -198,61 +199,6 @@ M.merge_emph = merge_consecutive_type("Emph")
 -- Cite / ref helpers
 ---------------------------------------------------------------------
 
-local function cite_to_id_mode(elem)
-  if #elem.citations ~= 1 then return nil end
-  local c = elem.citations[1]
-  return c.id, c.mode
-end
-M.cite_to_id_mode = cite_to_id_mode
-
--- Whether a citation has a prefix or suffix, as `[see @a]` and
--- `[@a, p. 3]` do, which a reference to an environment would drop.
-local function has_affix(c)
-  return #c.prefix > 0 or #c.suffix > 0
-end
-
--- The ids of [@a; @b], a reference to several environments, when each
--- of them is a key of `ids` and none has a prefix or suffix, which the
--- list would drop; nil otherwise, leaving it to citeproc.
-local function multi_ref_ids(elem, ids)
-  if elem.t ~= "Cite" or #elem.citations < 2 then return nil end
-  local out = {}
-  for _, c in ipairs(elem.citations) do
-    if c.mode ~= "NormalCitation" or not ids[c.id] or has_affix(c) then
-      return nil
-    end
-    out[#out + 1] = c.id
-  end
-  return out
-end
-M.multi_ref_ids = multi_ref_ids
-
--- One reference per id, separated by commas, as one would write
--- \eqref{a}, \eqref{b} by hand.
-local function ref_list(ids, one)
-  local out = pandoc.Inlines({})
-  for i, id in ipairs(ids) do
-    if i > 1 then
-      out:insert(pandoc.Str(","))
-      out:insert(pandoc.Space())
-    end
-    out:extend(pandoc.Inlines(one(id)))
-  end
-  return out
-end
-
--- The environment a cited id refers to, among the keys of `ids`, and
--- whether to name it: `@Euler` is `@euler` with the name of its
--- environment before the number, as \Cref would write it. An id that is
--- itself a key always wins.
-local function ref_target(id, ids)
-  if ids[id] then return id, false end
-  local lower = id:gsub("^%u", string.lower)
-  if lower ~= id and ids[lower] then return lower, true end
-  return nil
-end
-M.ref_target = ref_target
-
 -- `name`, a no-break space, then `number`: "Theorem 1".
 local function named(name, number)
   local out = pandoc.Inlines(name)
@@ -261,59 +207,94 @@ local function named(name, number)
   return out
 end
 
--- Convert pf.Cite to a raw LaTeX \ref{} / \eqref{}.
--- @param check_id  optional table; transform only if the cite id is a key.
--- @param names     optional table from id to environment name, so that
---                  `@Id` becomes `Name~\ref{id}` and `[@Id]` `(Name~\ref{id})`.
-local function cite_to_ref(elem, check_id, names)
-  if elem.t ~= "Cite" then return nil end
-  local multi = check_id and multi_ref_ids(elem, check_id)
-  if multi then
-    return ref_list(multi, function(id)
-      return pandoc.RawInline("latex", "\\eqref{" .. id .. "}")
-    end)
+-- A citation of environments, all of them keys of `ids`, as text; nil if
+-- any key is not. Each part of a citation means what it does for a paper:
+--
+--   @a            Theorem 1         as  Smith (2020)
+--   [@a]          (Theorem 1)           (Smith 2020)
+--   [-@a]         1                     the name left out
+--   [see @a, x]   (see Theorem 1, x)
+--   [@a; @b]      (Theorem 1; Theorem 2)
+--
+-- Without any name, there are no parentheses, and commas between:
+-- `Theorems [-@a; -@b]` is "Theorems 1, 2".
+-- @param names   table from id to the name of its environment
+-- @param number  function from an id to the inline that is its number
+local function cite_text(elem, ids, names, number)
+  local cites = elem.citations
+  local any_named = false
+  for _, c in ipairs(cites) do
+    if not ids[c.id] then return nil end
+    if c.mode ~= "SuppressAuthor" then any_named = true end
   end
-  local id, mode = cite_to_id_mode(elem)
-  -- With a prefix or suffix, it is left to citeproc, as [@a; @b] is.
-  if id == nil or has_affix(elem.citations[1]) then return nil end
-  if mode ~= "NormalCitation" and mode ~= "AuthorInText" then return nil end
-  local paren = mode == "NormalCitation"
-  local name
-  if check_id ~= nil then
-    local is_named
-    id, is_named = ref_target(id, check_id)
-    if id == nil then return nil end
-    name = is_named and names and names[id]
+  local function one(c)
+    local n = number(c.id)
+    if c.mode == "SuppressAuthor" or not names[c.id] then
+      return pandoc.Inlines({ n })
+    end
+    return named(names[c.id], n)
   end
-  if not name then
-    return pandoc.RawInline("latex", (paren and "\\eqref{" or "\\ref{") .. id .. "}")
+  local out, rest = pandoc.Inlines({}), {}
+  for i, c in ipairs(cites) do
+    if i == 1 and c.mode == "AuthorInText" then
+      -- In the sentence; what follows in brackets is in parentheses.
+      out = one(c)
+      if #c.suffix > 0 then rest[1] = c.suffix end
+    else
+      local part = pandoc.Inlines(c.prefix)
+      if #part > 0 then part:insert(pandoc.Space()) end
+      part:extend(one(c))
+      part:extend(c.suffix)
+      rest[#rest + 1] = part
+    end
   end
-  local out = named(name, pandoc.RawInline("latex", "\\ref{" .. id .. "}"))
-  if paren then
-    out:insert(1, pandoc.Str("("))
-    out:insert(pandoc.Str(")"))
+  if #rest == 0 then return out end
+  if #out > 0 then out:insert(pandoc.Space()) end
+  if any_named then out:insert(pandoc.Str("(")) end
+  for i, part in ipairs(rest) do
+    if i > 1 then
+      out:insert(pandoc.Str(any_named and ";" or ","))
+      out:insert(pandoc.Space())
+    end
+    out:extend(part)
   end
+  if any_named then out:insert(pandoc.Str(")")) end
   return out
+end
+
+-- In LaTeX, the number is \ref.
+local function cite_to_ref(elem, ids, names)
+  return cite_text(elem, ids, names, function(id)
+    return pandoc.RawInline("latex", "\\ref{" .. id .. "}")
+  end)
 end
 M.cite_to_ref = cite_to_ref
 
 -- In LaTeX, the font of the text around a reference, such as the italic
--- body of a plain theorem or the heading of a proof, applies to what \ref
--- and an in-text citation print. \eqref is \textup, which undoes a shape
+-- body of a plain theorem or the heading of a proof, applies to what a
+-- citation and \ref print. \eqref is \textup, which undoes a shape
 -- (italic, small caps) but not a series (bold). Wrap the references the
 -- font applies to before they are resolved, so other output matches.
 local function font_ref(elem_type)
   local shape = elem_type ~= "Strong"
+  -- The walk that sets the font has been inside the citation, at its
+  -- prefix and suffix, which are now set with the rest of it: taken back.
+  -- \emph toggles, so for it the same change again does that.
+  local undo = elem_type == "Emph"
+    and { Str = to_type("Emph"), Emph = cancel_repeated_type("Emph") }
+    or { [elem_type] = function(e) return e.content end }
   return function(el)
     if el.t == "Cite" then
-      local _, mode = cite_to_id_mode(el)
-      -- [@a; @b] is written as \eqref{a}, \eqref{b}.
-      if #el.citations > 1 then mode = "NormalCitation" end
-      if mode ~= "AuthorInText" and (shape or mode ~= "NormalCitation") then
-        return nil
+      local cites = el.citations
+      for _, c in ipairs(cites) do
+        c.prefix = pandoc.Inlines(c.prefix):walk(undo)
+        c.suffix = pandoc.Inlines(c.suffix):walk(undo)
       end
-    elseif el.format ~= "tex" or not (el.text:match("^\\ref%{.-%}$")
-        or (not shape and el.text:match("^\\eqref%{.-%}$"))) then
+      el.citations = cites
+      el.content = el.content:walk(undo)
+    elseif (el.format ~= "tex"
+        or not (el.text:match("^\\ref%{.-%}$")
+          or (not shape and el.text:match("^\\eqref%{.-%}$")))) then
       return nil
     end
     return INLINE_TYPES[elem_type]({ el })
@@ -325,7 +306,6 @@ local italic_ref = font_ref("Emph")
 -- The note
 ---------------------------------------------------------------------
 
-local PORTING_GUIDE = "https://ickc.github.io/pandoc-amsthm/porting.html"
 
 local function is_note_span(el)
   return el ~= nil and el.t == "Span" and el.classes:includes("info")
@@ -1152,7 +1132,14 @@ end
 -- Warn, once per id, about a reference to an unnumbered environment. LaTeX
 -- prints the number of whatever was numbered last before it, usually the
 -- section, which other output cannot follow, so it leaves it unresolved.
-local function warn_unnumbered(elem, options)
+-- Warn too about `@Euler` for `@euler`, which named the environment in v3,
+-- and about a citation of environments and other keys.
+local function warn_refs(elem, options)
+  local function once(id, message)
+    if options.warned[id] then return end
+    options.warned[id] = true
+    io.stderr:write("[amsthm] warning: " .. message .. "\n")
+  end
   local ids = {}
   if elem.t == "Cite" then
     for _, c in ipairs(elem.citations) do ids[#ids + 1] = c.id end
@@ -1160,94 +1147,53 @@ local function warn_unnumbered(elem, options)
     local kind, id = elem.text:match("^\\(%a+)%{(.-)%}$")
     if kind == "ref" or kind == "eqref" then ids[1] = id end
   end
+  local ours, others = false, false
   for _, id in ipairs(ids) do
-    id = ref_target(id, options.unnumbered)
-    if id and not options.warned[id] then
-      options.warned[id] = true
-      io.stderr:write("[amsthm] warning: reference to the unnumbered " ..
-        "environment " .. id .. "; LaTeX prints the last number before it, " ..
-        "other output leaves it unresolved\n")
-    end
-  end
-  -- [see @a], [@a, p. 3]: one environment, with a prefix or suffix.
-  if elem.t == "Cite" and #elem.citations == 1 and has_affix(elem.citations[1]) then
-    local id = elem.citations[1].id
-    if ref_target(id, options.identifiers) or ref_target(id, options.unnumbered) then
-      io.stderr:write("[amsthm] warning: a reference to an environment " ..
-        "cannot carry a prefix or suffix, and is left to citeproc: " ..
-        pandoc.utils.stringify(elem) .. "\n")
-    end
-  end
-  -- [@a; @knuth]: environments and other keys in one citation.
-  if elem.t == "Cite" and #elem.citations > 1 then
-    local ours, others, named, affixed = false, false, false, false
-    for _, c in ipairs(elem.citations) do
-      if #c.prefix > 0 or #c.suffix > 0 then affixed = true end
-      if options.identifiers[c.id] or options.unnumbered[c.id] then
-        ours = true
-      elseif ref_target(c.id, options.identifiers) then
-        named = true
-      else
-        others = true
+    if options.unnumbered[id] then
+      ours = true
+      once(id, "reference to the unnumbered environment " .. id ..
+        "; LaTeX prints the last number before it, other output leaves " ..
+        "it unresolved")
+    elseif options.identifiers[id] then
+      ours = true
+    else
+      others = true
+      local lower = id:gsub("^%u", string.lower)
+      if elem.t == "Cite" and lower ~= id
+          and (options.identifiers[lower] or options.unnumbered[lower]) then
+        once(id, "@" .. id .. " is no environment; since amsthm v4, @" ..
+          lower .. " gives the name and the number (see " ..
+          PORTING_GUIDE .. ")")
       end
     end
-    if named then
-      io.stderr:write("[amsthm] warning: a reference to several " ..
-        "environments cannot name them, and is left to citeproc: " ..
-        pandoc.utils.stringify(elem) .. "\n")
-    elseif ours and others then
-      io.stderr:write("[amsthm] warning: a citation mixes environments " ..
-        "with other keys, and is left to citeproc: " ..
-        pandoc.utils.stringify(elem) .. "\n")
-    elseif ours and affixed then
-      io.stderr:write("[amsthm] warning: a reference to several " ..
-        "environments cannot carry a prefix or suffix, and is left to " ..
-        "citeproc: " .. pandoc.utils.stringify(elem) .. "\n")
-    end
+  end
+  if elem.t == "Cite" and ours and others then
+    io.stderr:write("[amsthm] warning: a citation mixes environments " ..
+      "with other keys, and is left to citeproc: " ..
+      pandoc.utils.stringify(elem) .. "\n")
   end
 end
-M.warn_unnumbered = warn_unnumbered
+M.warn_refs = warn_refs
 
--- A reference to the environment `id`, numbered `n`: the number as a link
--- to it, led by the environment's name when `name` is given, and in
--- parentheses when `paren` is set. Only the number is linked, as hyperref
--- links what \ref and \eqref print.
-local function ref_link(id, n, paren, name)
-  local link = pandoc.Link({ pandoc.Str(n) }, "#" .. id)
-  if not name and not paren then return link end
-  local out = name and named(name, link) or pandoc.Inlines({ link })
-  if paren then
-    out:insert(1, pandoc.Str("("))
-    out:insert(pandoc.Str(")"))
-  end
-  return out
+-- The number of the environment `id`, a link to it. Only the number is
+-- linked, as hyperref links what \ref and \eqref print.
+local function ref_link(id, options)
+  return pandoc.Link({ pandoc.Str(options.identifiers[id]) }, "#" .. id)
 end
 
--- Resolve [@id] / @id citations and \ref{}/\eqref{} raw tex to numbers.
+-- Resolve citations of environments, and \ref{} and \eqref{} in raw TeX.
 local function resolve_inline(elem, options)
-  local multi = multi_ref_ids(elem, options.identifiers)
-  if multi then
-    return ref_list(multi, function(id)
-      return ref_link(id, options.identifiers[id], true)
-    end)
-  end
   if elem.t == "Cite" then
-    local id, mode = cite_to_id_mode(elem)
-    -- With a prefix or suffix, it is left to citeproc, as [@a; @b] is.
-    if id and has_affix(elem.citations[1]) then return nil end
-    local is_named
-    if id then id, is_named = ref_target(id, options.identifiers) end
-    if id then
-      local n = options.identifiers[id]
-      local name = is_named and options.names and options.names[id] or nil
-      if mode == "NormalCitation" then return ref_link(id, n, true, name) end
-      if mode == "AuthorInText" then return ref_link(id, n, false, name) end
-    end
+    return cite_text(elem, options.identifiers, options.names, function(id)
+      return ref_link(id, options)
+    end)
   elseif elem.t == "RawInline" and elem.format == "tex" then
     local kind, id = elem.text:match("^\\(%a+)%{(.-)%}$")
-    if kind and id and (kind == "ref" or kind == "eqref")
-       and options.identifiers[id] then
-      return ref_link(id, options.identifiers[id], kind == "eqref")
+    if id and options.identifiers[id] then
+      if kind == "ref" then return ref_link(id, options) end
+      if kind == "eqref" then
+        return pandoc.Inlines({ pandoc.Str("("), ref_link(id, options), pandoc.Str(")") })
+      end
     end
   end
   return nil
@@ -1417,12 +1363,12 @@ local function build_filters()
       return nil
     end,
     Cite = function(c)
-      warn_unnumbered(c, options)
+      warn_refs(c, options)
       if latex_like then return cite_to_ref(c, options.identifiers, options.names) end
       return resolve_inline(c, options)
     end,
     RawInline = function(r)
-      warn_unnumbered(r, options)
+      warn_refs(r, options)
       if latex_like then return nil end
       return resolve_inline(r, options)
     end,

@@ -9,7 +9,7 @@ First.
 :::
 
 ::: Theorem
-By @a, @A, [@a], \ref{a} and \eqref{a}; *by @a*.
+By @a, [-@a], [@a], \ref{a} and \eqref{a}; *by @a*.
 :::
 
 ::: Definition

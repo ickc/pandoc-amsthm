@@ -29,7 +29,7 @@ amsthm:
 ::: Theorem
 [within parenthesis]{.info} plain theoremstyle *here*
 
-We can use pandoc-crossref style @simplestEquation and [@simplestEquation]
+We can use pandoc-crossref style [-@simplestEquation] and [@simplestEquation]
 and cite before definition.
 :::
 
@@ -41,7 +41,7 @@ $$E=mc^2$$
 
 From the \ref{simplestEquation}, we see that...
 Or \eqref{simplestEquation}, ...
-Or with its name, @SimplestEquation.
+Or in the sentence, @simplestEquation.
 
 ::: With_Space
 [**This** is *markdown*.]{.info} Environment name has a space, and is unnumbered.

@@ -5,6 +5,9 @@
 
 local PORT = "tools/amsthm-port-v4.lua"
 
+-- Write a document as markdown and read that, so that line breaks agree.
+local AGAIN = " -t markdown --wrap=none | pandoc -s -t native"
+
 -- Run pandoc; return stdout and stderr.
 local function run(args)
   local err_path = os.tmpname()
@@ -37,15 +40,21 @@ local function lacks(s, sub)
 end
 
 describe("the porting filter", function()
-  it("writes each environment's note as a leading span", function()
-    local ported = run("tests/port/v3.md -s -L " .. PORT .. " -t native")
-    local want = run("tests/port/v4.md -s -t native")
+  it("writes each note as a leading span, and each reference as v4 reads it", function()
+    local ported = run("tests/port/v3.md -s -L " .. PORT .. AGAIN)
+    local want = run("tests/port/v4.md -s " .. AGAIN)
     assert.are.equal(native(want), native(ported))
   end)
 
   it("says what it ported, and what it left alone and why", function()
     local _, err = run("tests/port/v3.md -s -L " .. PORT .. " -t markdown")
     has(err, '[amsthm-port] ported {#lagrange .Theorem info="Lagrange"}: [Lagrange]{.info}')
+    has(err, "[amsthm-port] ported [@lagrange]: ([-@lagrange])")
+    has(err, "[amsthm-port] ported @Lagrange: @lagrange")
+    has(err, "warning: [see @lagrange] is left as it is")
+    -- Each way a reference is written is listed once.
+    local _, n = err:gsub("ported @lagrange: %[%-@lagrange%]\n", "")
+    assert.are.equal(1, n)
     has(err, '{.Theorem info="- a list"}: the note is not text')
     has(err, '{.Callout info="not ours"} is not a declared environment; left alone')
     has(err, '{.Theorem .Lemma info="two"} names two environments')

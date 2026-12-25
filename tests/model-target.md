@@ -4,8 +4,8 @@
 [**Theorem 1.0.1** (within parenthesis)**.**]{.amsthm-title} *plain
 theoremstyle* here
 
-*We can use pandoc-crossref style [1.0.2](#simplestEquation) and*
-([1.0.2](#simplestEquation)) *and cite before definition.*
+*We can use pandoc-crossref style [1.0.2](#simplestEquation) and
+(Theorem [1.0.2](#simplestEquation))* *and cite before definition.*
 :::
 
 ::: {#simplestEquation .Theorem .amsthm .amsthm-plain}
@@ -15,7 +15,7 @@ $$E=mc^2$$
 :::
 
 From the [1.0.2](#simplestEquation), we see that... Or
-([1.0.2](#simplestEquation)), ... Or with its name,
+([1.0.2](#simplestEquation)), ... Or in the sentence,
 Theorem [1.0.2](#simplestEquation).
 
 ::: {.With_Space .amsthm .amsthm-plain}
@@ -31,8 +31,8 @@ with Theorem.*
 
 ::: {.Definition .amsthm .amsthm-definition}
 [**Definition 1.0.1** (pandoc-crossref style cite
-[1.0.2](#simplestEquation))**.**]{.amsthm-title} definition theoremstyle
-here
+Theorem [1.0.2](#simplestEquation))**.**]{.amsthm-title} definition
+theoremstyle here
 :::
 
 ::: {.Case .amsthm .amsthm-remark}

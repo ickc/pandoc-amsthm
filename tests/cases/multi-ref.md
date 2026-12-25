@@ -15,6 +15,6 @@ Second, by [@a; @b].
 Unnumbered.
 :::
 
-See [@a; @b], and [@a; @knuth], [@A; @b] and [@a; @m].
+See [@a; @b], Theorems [-@a; -@b], and [@a; @knuth] and [@a; @m].
 
 Affixed: [see @a; @b, p. 2].

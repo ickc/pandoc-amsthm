@@ -8,5 +8,5 @@ First.
 :::
 
 ::: proof
-[Proof of @Euler, see [@euler]]{.info} Obvious.
+[Proof of @euler, see \eqref{euler}]{.info} Obvious.
 :::
