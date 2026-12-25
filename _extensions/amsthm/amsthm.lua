@@ -1259,34 +1259,20 @@ local function build_filters()
   local options
   local latex_like = is_latex_like()
 
-  local pass1 = {
+  local environments = {
     traverse = "topdown",
-    Pandoc = function(doc)
-      options = from_meta(doc.meta)
-      local unnumbered_sections = false
-      for _, c in pairs(options.counters) do
-        if c.depth >= c.first and options.numbered_depth < c.first then
-          unnumbered_sections = true
-        end
-      end
-      if unnumbered_sections then
-        io.stderr:write("[amsthm] warning: theorems are numbered within " ..
-          "sections that are not numbered, so their numbers start with 0 " ..
-          "as in LaTeX; pass -N (--number-sections)\n")
-      end
+    Div = function(d)
       if latex_like then
-        -- Load amsthm first, so \newtheoremstyle in the user's own
-        -- header-includes works; define the environments last, so they can
-        -- use those styles.
-        add_header_include(doc.meta,
-          pandoc.RawBlock("latex", "\\usepackage{amsthm}"), true)
-        add_header_include(doc.meta,
-          pandoc.RawBlock("latex", options_to_latex(options)))
-      elseif HTML_LIKE[FORMAT] and options.css then
-        add_header_include(doc.meta, pandoc.RawBlock("html", CSS))
+        return collect_ref_id(d, options)
+      else
+        return amsthm_block(d, options)
       end
-      return doc
     end,
+  }
+
+  local body = {
+    traverse = "topdown",
+    Div = environments.Div,
     Header = function(h)
       if latex_like then return nil end
       -- \section* and the like do not step LaTeX's counters, and neither
@@ -1313,12 +1299,40 @@ local function build_filters()
       end
       return nil
     end,
-    Div = function(d)
-      if latex_like then
-        return collect_ref_id(d, options)
-      else
-        return amsthm_block(d, options)
+  }
+
+  local pass1 = {
+    traverse = "topdown",
+    Pandoc = function(doc)
+      options = from_meta(doc.meta)
+      local unnumbered_sections = false
+      for _, c in pairs(options.counters) do
+        if c.depth >= c.first and options.numbered_depth < c.first then
+          unnumbered_sections = true
+        end
       end
+      if unnumbered_sections then
+        io.stderr:write("[amsthm] warning: theorems are numbered within " ..
+          "sections that are not numbered, so their numbers start with 0 " ..
+          "as in LaTeX; pass -N (--number-sections)\n")
+      end
+      if latex_like then
+        -- Load amsthm first, so \newtheoremstyle in the user's own
+        -- header-includes works; define the environments last, so they can
+        -- use those styles.
+        add_header_include(doc.meta,
+          pandoc.RawBlock("latex", "\\usepackage{amsthm}"), true)
+        add_header_include(doc.meta,
+          pandoc.RawBlock("latex", options_to_latex(options)))
+      elseif HTML_LIKE[FORMAT] and options.css then
+        add_header_include(doc.meta, pandoc.RawBlock("html", CSS))
+      end
+      -- The metadata first, as LaTeX sets an abstract before the body. Its
+      -- headings are not sections of the document (pandoc-crossref leaves
+      -- the titles of its lists there), so they are not counted.
+      doc.meta = pandoc.Pandoc({}, doc.meta):walk(environments).meta
+      doc.blocks = doc.blocks:walk(body)
+      return doc, false
     end,
   }
 
