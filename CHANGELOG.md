@@ -43,6 +43,12 @@
   the filter with Lua's own error (`bad argument #1 to 'for
   iterator'`), or pandoc's.
 
+## v3.1.2
+
+- A heading in the metadata no longer counts as a section. After
+  pandoc-crossref, which leaves the titles of its lists there, theorem
+  numbers outside LaTeX were three sections too high: 4.1 for 1.1.
+
 ## v3.1.1
 
 - The filter stops with a clear error on pandoc older than 3.1.1.

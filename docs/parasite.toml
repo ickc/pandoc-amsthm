@@ -1,0 +1,97 @@
+# The docs site's config for para (https://github.com/ickc/parasite), on its
+# para theme. Built with Quarto, then the Python para.site, until December 2026.
+# Built in docs/ by `pixi run -e docs docs`. Trusted (`para trust docs`): its
+# filters run, it reads files above docs/, and the PDFs need LuaLaTeX.
+[site]
+title = "pandoc-amsthm"
+description = "amsthm theorem environments for Pandoc and Quarto"
+url = "https://ickc.github.io/pandoc-amsthm/"
+lang = "en-US"
+theme = "ink"
+sitemap = true
+open-graph = true
+footer = "<p>© 2016–2026 Kolen Cheung · BSD-3-Clause</p>"
+
+# (no subdir: the source links name the page as in docs/, from the root)
+[site.repo]
+url = "https://github.com/ickc/pandoc-amsthm"
+actions = ["source", "issue"]
+
+# every Markdown file
+[[collections]]
+dir = ""
+exclude = []
+
+# the pages include the repository's README.md, CHANGELOG.md, DESIGN.md and tests, above this folder
+[read]
+include-roots = [".."]
+
+# the filters the pages name (their front matter, examples/ and example/'s _metadata.yml);
+# amsthm is the Quarto extension in _extensions/ (a link out of docs/: trusted only)
+[filters]
+amsthm = { lua = "_extensions/amsthm/amsthm.lua" }
+"../example-source.lua" = { lua = "example-source.lua" }
+"include-code.lua" = { lua = "include-code.lua" }
+
+[profiles.html]
+email-obfuscation = "javascript"
+file = "{stem}.html"
+
+# the PDFs of the pages whose format names pdf (examples/ and example/)
+[profiles.pdf]
+writer = "pdf"
+engine = "lualatex"
+file = "{stem}.pdf"
+label = "PDF"
+
+[media]
+"" = ""
+
+[[nav]]
+href = "index.md"
+text = "Home"
+[[nav]]
+href = "graph.md"
+text = "Graph"
+icon = "graph"
+label = true
+[[nav]]
+text = "Examples"
+menu = [
+    { href = "examples.md", text = "Overview" },
+    { href = "examples/basics.md", text = "Basics" },
+    { href = "examples/cross-references.md", text = "Cross-references" },
+    { href = "examples/numbering.md", text = "Numbering" },
+    { href = "examples/proofs.md", text = "Proofs" },
+    { href = "examples/styles.md", text = "Styles" },
+    { href = "examples/swapnumbers.md", text = "Swapped numbers" },
+    { text = "---" },
+    { href = "example/index.md", text = "Full example" },
+    { href = "source.md", text = "Full example source" },
+]
+[[nav]]
+href = "design.md"
+text = "Design"
+[[nav]]
+href = "porting.md"
+text = "Porting to v4"
+[[nav]]
+href = "changelog.md"
+text = "Changelog"
+[[nav]]
+href = "https://github.com/ickc/pandoc-amsthm"
+text = "GitHub"
+icon = "github"
+
+# every page a node, coloured by its top directory; graph.md is the graph's
+# page, para placing the viewer after its words
+[graph]
+page = "graph.md"
+directories = 1
+exclude = ["graph.html", "404.html"]
+
+[search]
+
+[images]
+# responsive images; AVIF needs libavif and aom in the pixi environment
+avif = true

@@ -31,21 +31,24 @@ platforms = ["linux-64"]
 [feature.pandoc-min.dependencies]
 pandoc = "==3.1.1"
 
+# The docs site, built by para (https://github.com/ickc/parasite), installed
+# once per machine in ~/.local/opt/para. The examples' PDFs need LuaLaTeX on
+# PATH (TeX Live's scheme-medium, as CI installs; not tracked by pixi).
 [feature.docs.dependencies]
-quarto = ">=1.11.9,<2"
-# paragraphic, the post graph (ickc/quarto-template's README, "The post graph")
-python = ">=3.12"
-beautifulsoup4 = "*"
-pyyaml = "*"
-
-[feature.docs.pypi-dependencies]
-paragraphic = { version = ">=0.2.1,<0.3", extras = ["quarto"] }
+# docs/example-source.lua runs pandoc for each example's LaTeX
+pandoc = "==3.10"
+# para's AVIF copies of the site's images (libavif, encoding with libaom)
+libavif = "*"
+aom = "*"
 
 [feature.docs.tasks]
-docs = { cmd = "quarto render docs", description = "Render the documentation site to docs/_site" }
-docs-preview = { cmd = "quarto preview docs", description = "Serve the documentation site with live reload" }
-bootstrap-tinytex = { cmd = "quarto install tinytex --no-prompt", description = "Install TinyTeX for the PDF on the site (run once per machine; not tracked by pixi)" }
+para-install = { cmd = "curl -fsSL https://raw.githubusercontent.com/ickc/parasite/main/scripts/install | sh -s -- $HOME/.local/opt/para", description = "Install or update para in ~/.local/opt/para (shared by every site on this machine)" }
+# -o: output/ may be a link to where the site is served, which para follows in a
+# site it does not trust only when named on the command line
+docs = { cmd = "$HOME/.local/opt/para/bin/para build -o output", cwd = "docs", description = "Build the documentation site with para into docs/output (only what changed)" }
+docs-check = { cmd = "$HOME/.local/opt/para/bin/para check -o output", cwd = "docs", description = "Check that every built page is well-formed XHTML5" }
 
 [environments]
 pandoc-min = { features = ["pandoc-min"] }
 docs = { features = ["docs"] }
+
