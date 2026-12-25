@@ -69,6 +69,16 @@ describe("nested theorems", function()
   end)
 end)
 
+describe("headings in the metadata", function()
+  it("do not count as sections", function()
+    local out = run("metadata-headings.md", "-N -s -t markdown")
+    has(out, "[**Theorem 1.1.**]{.amsthm-title} *In section one.*")
+    has(out, "See [1.1](#thm-one).")
+    -- Environments there are still set, before the first section.
+    has(out, "[**Theorem 0.1.**]{.amsthm-title} *In the abstract.*")
+  end)
+end)
+
 describe("theorem bodies in LaTeX", function()
   it("go through the writer with the user's options", function()
     local out = run("natbib.md", "-t latex --natbib")
