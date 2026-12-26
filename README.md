@@ -15,6 +15,16 @@ environments once in the document's metadata, and write them as
 - Any other output (HTML, EPUB, Markdown, …) gets the same numbering,
   styles and cross-references, computed by the filter.
 
+**If you know LaTeX,** the
+[guide for LaTeX users](https://ickc.github.io/pandoc-amsthm/latex.html)
+is one page with each `amsthm` construct and what to write instead, and
+a set of environments to start from. It is also the shortest way to
+teach the syntax to an agent.
+
+**For figures, tables, equations, listings and sections too,** there is
+[pandoc-xref](https://github.com/ickc/pandoc-xref), a superset of this
+filter with the same syntax.
+
 **Learn by example:** the [examples](https://ickc.github.io/pandoc-amsthm/examples.html)
 are short documents, one per topic ([basics](https://ickc.github.io/pandoc-amsthm/examples/basics.html),
 [cross-references](https://ickc.github.io/pandoc-amsthm/examples/cross-references.html),
