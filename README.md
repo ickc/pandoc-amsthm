@@ -34,7 +34,7 @@ are short documents, one per topic ([basics](https://ickc.github.io/pandoc-amsth
 [swapped numbers](https://ickc.github.io/pandoc-amsthm/examples/swapnumbers.html)),
 each shown with its Markdown, the LaTeX the filter writes, and the PDF
 amsthm typesets from it. Their sources are in
-[`docs/examples/`](docs/examples/).
+[`docs/examples/`](https://github.com/ickc/pandoc-amsthm/tree/main/docs/examples).
 
 ## Installation
 
