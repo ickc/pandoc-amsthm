@@ -51,6 +51,9 @@ label = "PDF"
 href = "index.md"
 text = "Home"
 [[nav]]
+href = "latex.md"
+text = "For LaTeX users"
+[[nav]]
 href = "graph.md"
 text = "Graph"
 icon = "graph"

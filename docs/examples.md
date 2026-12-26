@@ -16,5 +16,8 @@ links a PDF of that LaTeX, typeset by amsthm, under "Other Formats".
 | [Styles](examples/styles.md)                        | Styles of your own, as `\newtheoremstyle` |
 | [Swapped numbers](examples/swapnumbers.md)          | `swapnumbers`, the number before the name |
 
+If you know LaTeX, the [guide for LaTeX users](latex.md) has the syntax in
+one page.
+
 The [full example](example/index.md) puts many features in one
 document; it is also the input of the test suite.
