@@ -54,11 +54,6 @@ text = "Home"
 href = "latex.md"
 text = "For LaTeX users"
 [[nav]]
-href = "graph.md"
-text = "Graph"
-icon = "graph"
-label = true
-[[nav]]
 text = "Examples"
 menu = [
     { href = "examples.md", text = "Overview" },
