@@ -172,6 +172,7 @@ parentheses, and `-` leaves the name out.
 | `@euler`              | Theorem 1                        | `Theorem~\ref{euler}`                    |
 | `[@euler]`            | (Theorem 1)                      | `(Theorem~\ref{euler})`                  |
 | `[-@euler]`           | 1                                | `\ref{euler}`                            |
+| `-@euler [p. 2]`      | 1 (p. 2)                         | `\ref{euler} (p.~2)`                     |
 | `[see @euler, p. 2]`  | (see Theorem 1, p. 2)            | `(see Theorem~\ref{euler}, p.~2)`        |
 | `[@euler; @nz]`       | (Theorem 1; Lemma 2)             | `(Theorem~\ref{euler}; Lemma~\ref{nz})`  |
 | `Theorems [-@a; -@b]` | Theorems 1, 2                    | `Theorems \ref{a}, \ref{b}`              |

@@ -213,10 +213,11 @@ end
 --   @a            Theorem 1         as  Smith (2020)
 --   [@a]          (Theorem 1)           (Smith 2020)
 --   [-@a]         1                     the name left out
+--   -@a [x]       1 (x)
 --   [see @a, x]   (see Theorem 1, x)
 --   [@a; @b]      (Theorem 1; Theorem 2)
 --
--- Without any name, there are no parentheses, and commas between:
+-- In brackets without any name, there are no parentheses, and commas between:
 -- `Theorems [-@a; -@b]` is "Theorems 1, 2".
 -- @param names   table from id to the name of its environment
 -- @param number  function from an id to the inline that is its number
@@ -227,6 +228,11 @@ local function cite_text(elem, ids, names, number)
     if not ids[c.id] then return nil end
     if c.mode ~= "SuppressAuthor" then any_named = true end
   end
+  -- A bare `-@a [p. 3]` has the mode of `[-@a, p. 3]`; only what was typed,
+  -- which pandoc keeps without the hyphen, says that it is in the sentence.
+  local bare = cites[1].mode == "AuthorInText"
+    or cites[1].mode == "SuppressAuthor"
+      and pandoc.utils.stringify(elem.content):match("^%-?@") ~= nil
   local function one(c)
     local n = number(c.id)
     if c.mode == "SuppressAuthor" or not names[c.id] then
@@ -236,7 +242,7 @@ local function cite_text(elem, ids, names, number)
   end
   local out, rest = pandoc.Inlines({}), {}
   for i, c in ipairs(cites) do
-    if i == 1 and c.mode == "AuthorInText" then
+    if i == 1 and bare then
       -- In the sentence; what follows in brackets is in parentheses.
       out = one(c)
       if #c.suffix > 0 then rest[1] = c.suffix end
@@ -249,16 +255,17 @@ local function cite_text(elem, ids, names, number)
     end
   end
   if #rest == 0 then return out end
-  if #out > 0 then out:insert(pandoc.Space()) end
-  if any_named then out:insert(pandoc.Str("(")) end
+  if bare then out:insert(pandoc.Space()) end
+  local parens = bare or any_named
+  if parens then out:insert(pandoc.Str("(")) end
   for i, part in ipairs(rest) do
     if i > 1 then
-      out:insert(pandoc.Str(any_named and ";" or ","))
+      out:insert(pandoc.Str(parens and ";" or ","))
       out:insert(pandoc.Space())
     end
     out:extend(part)
   end
-  if any_named then out:insert(pandoc.Str(")")) end
+  if parens then out:insert(pandoc.Str(")")) end
   return out
 end
 
