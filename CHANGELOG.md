@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v4.0.1
 
 - `-@a [p. 3]`, the number in the sentence with a locator, is "1 (p. 3)",
   as `@a [p. 3]` is "Theorem 1 (p. 3)"; it was "1p. 3".
