@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `-@a [p. 3]`, the number in the sentence with a locator, is "1 (p. 3)",
+  as `@a [p. 3]` is "Theorem 1 (p. 3)"; it was "1p. 3".
+
 ## v4.0.0
 
 - **Breaking:** a reference reads as a citation of a paper does. `@a` is

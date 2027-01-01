@@ -172,6 +172,7 @@ parentheses, and `-` leaves the name out.
 | `@euler`              | Theorem 1                        | `Theorem~\ref{euler}`                    |
 | `[@euler]`            | (Theorem 1)                      | `(Theorem~\ref{euler})`                  |
 | `[-@euler]`           | 1                                | `\ref{euler}`                            |
+| `-@euler [p. 2]`      | 1 (p. 2)                         | `\ref{euler} (p.~2)`                     |
 | `[see @euler, p. 2]`  | (see Theorem 1, p. 2)            | `(see Theorem~\ref{euler}, p.~2)`        |
 | `[@euler; @nz]`       | (Theorem 1; Lemma 2)             | `(Theorem~\ref{euler}; Lemma~\ref{nz})`  |
 | `Theorems [-@a; -@b]` | Theorems 1, 2                    | `Theorems \ref{a}, \ref{b}`              |
@@ -181,6 +182,9 @@ the environment changes later. Raw `\ref{id}` and `\eqref{id}` work too,
 and give the number, and the number in parentheses. References may come
 before the environment they point to. In other output than LaTeX only
 the number is a link, as hyperref makes `\ref`.
+
+pandoc 3.1.1, the oldest supported, reads `-@euler` outside brackets as a
+hyphen and `@euler`.
 
 A citation of environments together with bibliography keys,
 `[@euler; @knuth]`, is left to citeproc, with a warning.

@@ -535,6 +535,19 @@ describe("a reference to one environment with a prefix or suffix", function()
       "Theorem~\\ref{a} (p.~3), \\ref{a}, p.~3 and {[}@A{]}.")
   end)
 
+  -- (pandoc 3.1.1 reads a bare `-@a` as a hyphen and `@a`)
+  local reads_bare = pandoc.read("-@a").blocks[1].content[1].t == "Cite"
+  if reads_bare then it("keeps a locator after the bare number in parentheses", function()
+    local out = run("bare-number-ref.md", "-t markdown")
+    has(out, "Locators: [1](#a) (p.\u{a0}3), [1](#a) (p.\u{a0}3; Theorem\u{a0}[2](#b)) " ..
+      "and [1](#a) (Theorem\u{a0}[2](#b)).")
+    has(out, "Without: [1](#a), and [1](#a), [2](#b).")
+    has(out, "*Italic: [1](#a) (p.\u{a0}3).*")
+    out = run("bare-number-ref.md", "-t latex")
+    has(out, "Locators: \\ref{a} (p.~3), \\ref{a} (p.~3; Theorem~\\ref{b}) " ..
+      "and \\ref{a} (Theorem~\\ref{b}).")
+  end) end
+
   it("is all in the font of the text around it", function()
     local out = run("affixed-ref.md", "-t markdown")
     has(out, "*Italic: (see *really* Theorem\u{a0}[1](#a), p.\u{a0}3) and [1](#a).*")
