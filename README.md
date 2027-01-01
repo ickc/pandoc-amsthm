@@ -183,6 +183,9 @@ and give the number, and the number in parentheses. References may come
 before the environment they point to. In other output than LaTeX only
 the number is a link, as hyperref makes `\ref`.
 
+pandoc 3.1.1, the oldest supported, reads `-@euler` outside brackets as a
+hyphen and `@euler`.
+
 A citation of environments together with bibliography keys,
 `[@euler; @knuth]`, is left to citeproc, with a warning.
 
